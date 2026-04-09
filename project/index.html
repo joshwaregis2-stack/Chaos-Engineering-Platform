@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chaos Engineering Platform</title>
+  <style>
+    :root{--bg:#07101d;--panel:#10203a;--panel2:#152946;--line:rgba(150,170,200,.16);--text:#e8f0ff;--muted:#92a5c8;--cyan:#63e7d6;--blue:#73a7ff;--green:#22c55e;--amber:#f59e0b;--red:#ef4444;--shadow:0 22px 60px rgba(0,0,0,.35);--r1:28px;--r2:20px;--r3:14px}
+    *{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;font-family:Segoe UI,Tahoma,Geneva,Verdana,sans-serif;color:var(--text);background:radial-gradient(circle at top left,rgba(99,231,214,.14),transparent 28%),radial-gradient(circle at bottom right,rgba(115,167,255,.14),transparent 24%),linear-gradient(145deg,#030713 0%,#0a1322 45%,#030813 100%)}
+    body:before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.03) 1px,transparent 1px);background-size:42px 42px;mask-image:radial-gradient(circle at center,black,transparent 82%)}
+    .app{display:grid;grid-template-columns:250px 1fr;min-height:100vh}.sidebar{padding:24px;display:flex;flex-direction:column;gap:22px;background:rgba(4,10,18,.82);border-right:1px solid var(--line);backdrop-filter:blur(18px)}
+    .brand{display:flex;gap:14px;align-items:center}.mark{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;font-weight:800;color:#04101c;background:linear-gradient(135deg,var(--cyan),var(--blue));box-shadow:var(--shadow)}
+    .eyebrow{margin:0 0 6px;font-size:.74rem;text-transform:uppercase;letter-spacing:.14em;color:var(--muted)} h1,h2,h3{margin:0}.brand h1{font-size:1.1rem}.nav{display:grid;gap:10px}.nav a{text-decoration:none;color:var(--text);padding:13px 15px;border-radius:14px;border:1px solid transparent;transition:.2s}.nav a:hover,.nav a.active{background:rgba(99,231,214,.08);border-color:var(--line);transform:translateX(4px)}
+    .sidecard,.card,.topbar{background:rgba(16,32,58,.94);border:1px solid var(--line);border-radius:var(--r1);box-shadow:var(--shadow)} .sidecard{margin-top:auto;padding:18px}.muted{color:var(--muted);line-height:1.5;margin:0}
+    .main{padding:24px}.topbar{padding:22px 24px;margin-bottom:20px;display:flex;justify-content:space-between;gap:16px;align-items:center;background:linear-gradient(135deg,rgba(99,231,214,.09),rgba(115,167,255,.08))}.status{display:inline-flex;align-items:center;gap:10px;padding:12px 16px;border-radius:999px;border:1px solid var(--line);white-space:nowrap;transition:.35s}.dot{width:10px;height:10px;border-radius:50%;animation:pulse 1.8s infinite}
+    .grid{display:grid;grid-template-columns:1fr 1.2fr;gap:20px}.stack{display:grid;gap:20px}.card{padding:22px;background:var(--panel2)} .cardhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+    .score{min-height:132px;display:grid;place-items:center;border-radius:22px;font-size:clamp(3rem,8vw,5rem);font-weight:800;background:rgba(150,170,200,.08);color:var(--muted);transition:background-color .35s,color .35s,transform .35s}.score.flash{animation:flash .45s ease}
+    .controls{display:grid;gap:16px}.field{display:grid;gap:10px} label,.caption{color:var(--muted)} .sliderline{display:flex;justify-content:space-between;align-items:center;font-weight:700}.actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    button,input[type=range]{width:100%} button{cursor:pointer}.expbtn,.reset{padding:14px 12px;border-radius:var(--r3);border:1px solid var(--line);color:var(--text);background:rgba(7,15,28,.9);transition:.2s}.expbtn:hover,.reset:hover{transform:translateY(-2px);border-color:rgba(99,231,214,.3);background:rgba(99,231,214,.08)} .reset{font-weight:700;background:linear-gradient(135deg,rgba(99,231,214,.14),rgba(115,167,255,.12));margin-top:4px} input[type=range]{accent-color:var(--cyan)}
+    .chartwrap{position:relative;min-height:300px}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:var(--r2)} table{width:100%;border-collapse:collapse;background:rgba(6,13,24,.72)} th,td{padding:14px 16px;text-align:left;border-bottom:1px solid rgba(150,170,200,.11)} th{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);background:rgba(14,27,48,.95)} tbody tr:hover{background:rgba(115,167,255,.05)}
+    .pill{display:inline-flex;align-items:center;justify-content:center;min-width:72px;padding:8px 12px;border-radius:999px;font-weight:800}.logs{list-style:none;margin:0;padding:0;display:grid;gap:12px}.logs li,.empty{padding:14px 16px;border:1px solid var(--line);border-radius:var(--r3);background:rgba(7,15,28,.8);color:var(--muted)} .empty{text-align:center}
+    @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(34,197,94,.55)}70%{box-shadow:0 0 0 12px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}} @keyframes flash{0%{transform:scale(.94)}60%{transform:scale(1.04)}100%{transform:scale(1)}}
+    @media (max-width:1080px){.app{grid-template-columns:1fr}.sidebar{border-right:none;border-bottom:1px solid var(--line)}.grid{grid-template-columns:1fr}} @media (max-width:720px){.main,.sidebar{padding:16px}.topbar{flex-direction:column;align-items:flex-start}.actions{grid-template-columns:1fr}th,td{padding:12px}}
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand"><div class="mark">CE</div><div><p class="eyebrow">Control Plane</p><h1>Chaos Engineering Platform</h1></div></div>
+      <nav class="nav"><a class="active" href="#experiments">Experiments</a><a href="#dashboard">Dashboard</a><a href="#history">History</a></nav>
+      <p class="muted">Trigger controlled failures, inspect resilience shifts, and keep a clear score trail after every experiment.</p>
+      <section class="sidecard"><p class="eyebrow">Guidance</p><h3>Blast radius changes impact</h3><p class="muted">A higher blast radius creates a larger simulated drop in resilience and pushes the system toward warning or critical zones faster.</p></section>
+    </aside>
+    <main class="main">
+      <header class="topbar" id="dashboard">
+        <div><p class="eyebrow">Live Resilience Monitor</p><h2>Chaos Engineering Platform</h2><p class="muted">Run fault injections, review history, and watch the resilience curve change over time.</p></div>
+        <div class="status" id="statusChip"><span class="dot" id="statusDot"></span><span id="statusLabel">System Healthy</span></div>
+      </header>
+      <section class="grid">
+        <div class="stack">
+          <section class="card"><div class="cardhead"><div><p class="eyebrow">Resilience Score</p><h3>Current system state</h3></div></div><div id="scoreDisplay" class="score">100</div><p id="scoreCaption" class="caption">System initialized. Waiting for the next controlled disruption.</p></section>
+          <section class="card controls" id="experiments">
+            <div class="cardhead"><div><p class="eyebrow">Failure Injection</p><h3>Experiment controls</h3></div></div>
+            <div class="field"><label for="blastRadius">Blast Radius</label><div class="sliderline"><span>0%</span><strong id="blastRadiusValue">35%</strong><span>100%</span></div><input type="range" id="blastRadius" min="0" max="100" value="35"></div>
+            <div class="field"><label>Choose experiment type</label><div class="actions"><button class="expbtn" data-failure="Latency Injection">Latency Injection</button><button class="expbtn" data-failure="CPU Starvation">CPU Starvation</button><button class="expbtn" data-failure="Regional Failure">Regional Failure</button></div></div>
+            <button class="reset" id="resetSystem">Reset System</button>
+          </section>
+        </div>
+        <div class="stack">
+          <section class="card"><div class="cardhead"><div><p class="eyebrow">Graph</p><h3>Resilience score over time</h3></div></div><div class="chartwrap"><canvas id="resilienceChart"></canvas></div></section>
+          <section class="card" id="history"><div class="cardhead"><div><p class="eyebrow">History</p><h3>Previous resilience scores</h3></div></div><div class="tablewrap"><table><thead><tr><th>Failure Type</th><th>Blast Radius</th><th>Score</th><th>Timestamp</th></tr></thead><tbody id="historyTable"></tbody></table></div></section>
+          <section class="card"><div class="cardhead"><div><p class="eyebrow">Logs</p><h3>Experiment events</h3></div></div><ul id="logList" class="logs"></ul></section>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    const state={score:100,history:[],logs:[]};
+    const weights={"Latency Injection":16,"CPU Starvation":22,"Regional Failure":30};
+    const blastRadiusEl=document.getElementById("blastRadius");
+    const blastRadiusValueEl=document.getElementById("blastRadiusValue");
+    const scoreDisplayEl=document.getElementById("scoreDisplay");
+    const scoreCaptionEl=document.getElementById("scoreCaption");
+    const historyTableEl=document.getElementById("historyTable");
+    const logListEl=document.getElementById("logList");
+    const statusChipEl=document.getElementById("statusChip");
+    const statusDotEl=document.getElementById("statusDot");
+    const statusLabelEl=document.getElementById("statusLabel");
+    const resetSystemEl=document.getElementById("resetSystem");
+    const experimentButtons=document.querySelectorAll(".expbtn");
+    const ctx=document.getElementById("resilienceChart").getContext("2d");
+    const gradient=ctx.createLinearGradient(0,0,0,320); gradient.addColorStop(0,"rgba(99,231,214,.35)"); gradient.addColorStop(.45,"rgba(245,158,11,.16)"); gradient.addColorStop(1,"rgba(239,68,68,.08)");
+    const chart=new Chart(ctx,{type:"line",data:{labels:["Init"],datasets:[{label:"Resilience Score",data:[100],borderColor:"#22c55e",backgroundColor:gradient,fill:true,tension:.35,pointRadius:4,pointHoverRadius:6,pointBackgroundColor:["#22c55e"],pointBorderColor:["#22c55e"]}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:"#e8f0ff"}}},scales:{x:{ticks:{color:"#91a4c6"},grid:{color:"rgba(151,169,198,.08)"}},y:{min:0,max:100,ticks:{color:"#91a4c6"},grid:{color:"rgba(151,169,198,.08)"}}}}});
+    function themeFor(score){if(score>=80)return{name:"Healthy",color:"#22c55e",bg:"rgba(34,197,94,.14)"}; if(score>=50)return{name:"Warning",color:"#f59e0b",bg:"rgba(245,158,11,.16)"}; return{name:"Critical",color:"#ef4444",bg:"rgba(239,68,68,.16)"};}
+    function updateBlast(){blastRadiusValueEl.textContent=`${blastRadiusEl.value}%`;}
+    function updateStatus(theme){statusLabelEl.textContent=`System ${theme.name}`; statusDotEl.style.background=theme.color; statusChipEl.style.background=theme.bg;}
+    function renderScore(text){const t=themeFor(state.score); scoreDisplayEl.textContent=state.score; scoreDisplayEl.style.color=t.color; scoreDisplayEl.style.background=t.bg; scoreDisplayEl.classList.remove("flash"); void scoreDisplayEl.offsetWidth; scoreDisplayEl.classList.add("flash"); scoreCaptionEl.textContent=text; updateStatus(t);}
+    function renderLogs(){if(!state.logs.length){logListEl.innerHTML='<li class="empty">No experiment activity yet.</li>'; return;} logListEl.innerHTML=state.logs.map(item=>`<li>${item}</li>`).join("");}
+    function renderHistory(){if(!state.history.length){historyTableEl.innerHTML='<tr><td colspan="4" class="empty">No resilience history recorded yet.</td></tr>'; return;} historyTableEl.innerHTML=state.history.slice().reverse().map(item=>`<tr><td>${item.failureType}</td><td>${item.blastRadius}%</td><td><span class="pill" style="color:${item.color};background:${item.background};">${item.score}</span></td><td>${item.timestamp}</td></tr>`).join("");}
+    function updateChart(){const labels=["Init",...state.history.map((_,i)=>`Exp ${i+1}`)]; const data=[100,...state.history.map(x=>x.score)]; const colors=data.map(v=>themeFor(v).color); const latest=themeFor(data[data.length-1]); chart.data.labels=labels; chart.data.datasets[0].data=data; chart.data.datasets[0].borderColor=latest.color; chart.data.datasets[0].pointBackgroundColor=colors; chart.data.datasets[0].pointBorderColor=colors; chart.update();}
+    function addLog(msg){state.logs.unshift(msg); state.logs=state.logs.slice(0,6); renderLogs();}
+    function runExperiment(type){const blast=Number(blastRadiusEl.value); const drop=Math.max(5,Math.round(weights[type]*(.35+blast/100))+Math.floor(Math.random()*12)); state.score=Math.max(0,state.score-drop); const time=new Date().toLocaleString(); const t=themeFor(state.score); state.history.push({failureType:type,blastRadius:blast,score:state.score,color:t.color,background:t.bg,timestamp:time}); renderScore(`${type} executed at ${blast}% blast radius. Resilience dropped by ${drop} points.`); addLog(`${time}: ${type} triggered at ${blast}% blast radius. Score is now ${state.score}.`); renderHistory(); updateChart();}
+    function resetSystem(){state.score=100; const time=new Date().toLocaleString(); renderScore("System reset completed. Resilience score restored to maximum."); addLog(`${time}: System reset executed. Score restored to 100.`); updateChart();}
+    blastRadiusEl.addEventListener("input",updateBlast); experimentButtons.forEach(btn=>btn.addEventListener("click",()=>runExperiment(btn.dataset.failure))); resetSystemEl.addEventListener("click",resetSystem);
+    updateBlast(); renderScore("System initialized. Waiting for the next controlled disruption."); renderHistory(); renderLogs(); updateChart();
+  </script>
+</body>
+</html>
